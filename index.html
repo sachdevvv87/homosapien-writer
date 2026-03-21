@@ -4,12 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HomoSapien Writer - AI Text Humanizer | Beat ZeroGPT</title>
-  <meta name="description" content="Humanize AI-generated text to pass ZeroGPT detection at 0%. Three-pass humanization engine powered by Llama 3.3 70B or Claude." />
+  <meta name="description" content="Free AI text humanizer. Paste AI-generated content, get human-sounding text that passes ZeroGPT at 0% detection. Powered by Llama 3.3 70B." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
 
   <style>
-    /* ── RESET & TOKENS ──────────────────────────────────────────── */
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
@@ -44,7 +43,6 @@
 
     a { text-decoration: none; color: inherit; }
 
-    /* ── NOISE OVERLAY ───────────────────────────────────────────── */
     body::before {
       content: '';
       position: fixed;
@@ -55,56 +53,32 @@
       z-index: 9999;
     }
 
-    /* ── ORBS ────────────────────────────────────────────────────── */
+    /* ── ORBS ── */
     .orbs { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(120px);
-      animation: float 8s ease-in-out infinite;
-    }
-    .orb-1 { width: 600px; height: 600px; background: #6C5CE7; opacity: 0.25; top: -200px; right: -100px; animation-delay: 0s; }
-    .orb-2 { width: 400px; height: 400px; background: #00D4AA; opacity: 0.2; bottom: -100px; left: 20%; animation-delay: -3s; }
+    .orb  { position: absolute; border-radius: 50%; filter: blur(120px); animation: float 8s ease-in-out infinite; }
+    .orb-1 { width: 600px; height: 600px; background: #6C5CE7; opacity: 0.25; top: -200px; right: -100px; }
+    .orb-2 { width: 400px; height: 400px; background: #00D4AA; opacity: 0.2;  bottom: -100px; left: 20%; animation-delay: -3s; }
     .orb-3 { width: 300px; height: 300px; background: #F59E0B; opacity: 0.15; top: 40%; right: 10%; animation-delay: -5s; }
-
     @keyframes float {
       0%, 100% { transform: translateY(0) scale(1); }
       50%       { transform: translateY(-40px) scale(1.05); }
     }
 
-    /* ── NAV ─────────────────────────────────────────────────────── */
+    /* ── NAV ── */
     nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
+      position: fixed; top: 0; left: 0; right: 0;
       z-index: 100;
       padding: 18px 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between;
       backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
       border-bottom: 1px solid var(--border);
       background: rgba(7,9,15,0.75);
     }
-
-    .nav-brand {
-      font-family: 'DM Serif Display', serif;
-      font-size: 20px;
-      letter-spacing: -0.3px;
-    }
+    .nav-brand { font-family: 'DM Serif Display', serif; font-size: 20px; letter-spacing: -0.3px; }
     .nav-brand span { color: var(--accent); }
-
-    .nav-status {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--muted);
-      font-weight: 500;
-    }
+    .nav-status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); font-weight: 500; }
     .pulse-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
+      width: 8px; height: 8px; border-radius: 50%;
       background: var(--accent);
       animation: pulse-anim 2s ease-in-out infinite;
     }
@@ -112,375 +86,71 @@
       0%, 100% { opacity: 1; transform: scale(1); }
       50%       { opacity: 0.4; transform: scale(0.75); }
     }
-
-    .nav-actions { display: flex; align-items: center; gap: 12px; }
-
-    .btn-icon {
-      width: 36px; height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
-      cursor: pointer;
-      display: flex; align-items: center; justify-content: center;
-      transition: all .2s;
-      font-size: 16px;
-    }
-    .btn-icon:hover { border-color: var(--border-h); color: var(--text); background: var(--surface2); }
-
-    /* ── MODAL OVERLAY ───────────────────────────────────────────── */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(7,9,15,0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      z-index: 200;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .modal-overlay.hidden { display: none; }
-
-    .modal-card {
-      background: var(--surface);
-      border: 1px solid var(--border-h);
-      border-radius: var(--r-lg);
-      padding: 48px;
-      max-width: 520px;
-      width: 100%;
-      text-align: center;
-      position: relative;
-      z-index: 201;
-    }
-
-    .modal-logo {
-      font-family: 'DM Serif Display', serif;
-      font-size: 28px;
-      margin-bottom: 8px;
-    }
-    .modal-logo span { color: var(--accent); }
-
-    .modal-tagline {
-      font-size: 14px;
-      color: var(--muted);
-      margin-bottom: 28px;
-      line-height: 1.6;
-    }
-
-    /* ── PROVIDER TABS ───────────────────────────────────────────── */
-    .provider-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      background: var(--surface2);
-      border-radius: var(--r);
-      padding: 4px;
-    }
-
-    .provider-tab {
-      flex: 1;
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all .2s;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-    }
-    .provider-tab:hover { color: var(--subtle); }
-    .provider-tab.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-    }
-    .provider-tab-badge {
-      font-size: 10px;
-      font-weight: 700;
-      padding: 2px 7px;
+    .nav-free-badge {
+      display: flex; align-items: center; gap: 6px;
+      background: rgba(0,212,170,0.1);
+      border: 1px solid rgba(0,212,170,0.25);
       border-radius: 100px;
-      letter-spacing: 0.04em;
-    }
-    .badge-free { background: rgba(0,212,170,0.15); color: var(--accent); }
-    .badge-pro  { background: rgba(108,92,231,0.15); color: var(--primary-g); }
-
-    .provider-panel { display: none; }
-    .provider-panel.active { display: block; text-align: left; }
-
-    .modal-label {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
+      padding: 5px 14px;
+      font-size: 12px; font-weight: 600; color: var(--accent);
     }
 
-    .modal-input {
-      width: 100%;
-      padding: 14px 16px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      outline: none;
-      margin-bottom: 10px;
-      transition: border-color .2s;
-    }
-    .modal-input:focus { border-color: var(--primary); }
-    .modal-input::placeholder { color: var(--muted); }
+    /* ── MAIN ── */
+    main { position: relative; z-index: 1; padding-top: 100px; min-height: 100vh; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
 
-    .modal-hint {
-      font-size: 12px;
-      color: var(--muted);
-      margin-bottom: 20px;
-      line-height: 1.5;
-    }
-    .modal-hint a { color: var(--primary); }
-    .modal-hint a:hover { text-decoration: underline; }
-
-    .modal-security {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      background: rgba(0,212,170,0.06);
-      border: 1px solid rgba(0,212,170,0.18);
-      border-radius: 10px;
-      padding: 10px 14px;
-      margin-bottom: 20px;
-      line-height: 1.5;
-      text-align: left;
-    }
-    .modal-security-icon { color: var(--accent); flex-shrink: 0; font-size: 14px; margin-top: 1px; }
-
-    .groq-model-select {
-      width: 100%;
-      padding: 12px 16px;
-      background: var(--surface2);
-      border: 1px solid var(--border);
-      border-radius: var(--r);
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      outline: none;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: border-color .2s;
-      appearance: none;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238892A4' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
-      background-repeat: no-repeat;
-      background-position: right 14px center;
-    }
-    .groq-model-select:focus { border-color: var(--primary); }
-
-    /* ── BUTTONS ─────────────────────────────────────────────────── */
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--primary-g));
-      color: #fff;
-      border: none;
-      padding: 14px 32px;
-      border-radius: 100px;
-      font-family: 'Inter', sans-serif;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all .25s;
-      box-shadow: 0 0 40px rgba(108,92,231,0.35);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      width: 100%;
-      justify-content: center;
-    }
-    .btn-primary:hover { box-shadow: 0 0 60px rgba(108,92,231,0.55); transform: translateY(-1px); }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
-
-    .btn-secondary {
-      background: transparent;
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 20px;
-      border-radius: 100px;
-      font-family: 'Inter', sans-serif;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all .2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-secondary:hover { border-color: var(--border-h); color: var(--text); }
-
-    /* ── MAIN LAYOUT ─────────────────────────────────────────────── */
-    main {
-      position: relative;
-      z-index: 1;
-      padding-top: 100px;
-      min-height: 100vh;
-    }
-
-    .container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 0 48px;
-    }
-
-    /* ── HERO ────────────────────────────────────────────────────── */
-    .hero {
-      text-align: center;
-      padding: 60px 0 48px;
-    }
-
+    /* ── HERO ── */
+    .hero { text-align: center; padding: 60px 0 48px; }
     .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      display: inline-flex; align-items: center; gap: 8px;
       background: rgba(108,92,231,0.12);
       border: 1px solid rgba(108,92,231,0.3);
       border-radius: 100px;
       padding: 6px 16px 6px 10px;
-      font-size: 13px;
-      color: var(--subtle);
-      font-weight: 500;
+      font-size: 13px; color: var(--subtle); font-weight: 500;
       margin-bottom: 28px;
     }
-    .hero-badge-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--primary);
-      animation: pulse-anim 2s ease-in-out infinite;
-    }
-
+    .hero-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--primary); animation: pulse-anim 2s ease-in-out infinite; }
     .hero h1 {
       font-family: 'DM Serif Display', serif;
       font-size: clamp(42px, 6vw, 68px);
-      line-height: 1.1;
-      letter-spacing: -1px;
-      margin-bottom: 16px;
+      line-height: 1.1; letter-spacing: -1px; margin-bottom: 16px;
     }
-
     .gradient-text {
       background: linear-gradient(135deg, var(--primary), var(--accent));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
     }
+    .hero-sub { font-size: 18px; color: var(--muted); font-weight: 400; }
 
-    .hero-sub {
-      font-size: 18px;
-      color: var(--muted);
-      margin-bottom: 0;
-      font-weight: 400;
-    }
-
-    /* ── ACTIVE PROVIDER INDICATOR ───────────────────────────────── */
-    .active-provider-bar {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 28px;
-    }
-    .active-provider-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 100px;
-      font-size: 12px;
-      font-weight: 600;
-      border: 1px solid;
-    }
-    .active-provider-pill.groq {
-      background: rgba(0,212,170,0.08);
-      border-color: rgba(0,212,170,0.25);
-      color: var(--accent);
-    }
-    .active-provider-pill.claude {
-      background: rgba(108,92,231,0.08);
-      border-color: rgba(108,92,231,0.25);
-      color: var(--primary-g);
-    }
-
-    /* ── EDITOR SECTION ──────────────────────────────────────────── */
+    /* ── EDITOR ── */
     .editor-section { padding-bottom: 80px; }
-
-    .editor-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      margin-bottom: 24px;
-    }
+    .editor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px; }
 
     .panel {
       background: rgba(14,17,23,0.7);
       backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border);
       border-radius: var(--r-lg);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+      display: flex; flex-direction: column; overflow: hidden;
       transition: border-color .2s;
     }
     .panel:focus-within { border-color: var(--border-h); }
 
     .panel-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      display: flex; align-items: center; justify-content: space-between;
       padding: 16px 20px;
       border-bottom: 1px solid var(--border);
     }
-
-    .panel-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--subtle);
-      letter-spacing: 0.04em;
-    }
-    .panel-title-icon { font-size: 14px; }
-
+    .panel-title { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--subtle); }
     .panel-actions { display: flex; align-items: center; gap: 8px; }
-
-    .word-count {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 400;
-    }
+    .word-count { font-size: 12px; color: var(--muted); }
 
     .btn-small {
-      padding: 5px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: transparent;
-      color: var(--muted);
-      font-family: 'Inter', sans-serif;
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all .2s;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
+      padding: 5px 12px; border-radius: 8px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--muted); font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500;
+      cursor: pointer; transition: all .2s;
+      display: inline-flex; align-items: center; gap: 4px;
     }
     .btn-small:hover { border-color: var(--border-h); color: var(--text); }
     .btn-small.copied { border-color: var(--accent); color: var(--accent); }
@@ -488,77 +158,36 @@
     .panel-body { position: relative; flex: 1; }
 
     .editor-textarea {
-      width: 100%;
-      min-height: 360px;
-      padding: 20px;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: var(--text);
-      font-family: 'Inter', sans-serif;
-      font-size: 14px;
-      line-height: 1.75;
-      resize: vertical;
-      caret-color: var(--primary);
+      width: 100%; min-height: 360px;
+      padding: 20px; background: transparent; border: none; outline: none;
+      color: var(--text); font-family: 'Inter', sans-serif; font-size: 14px;
+      line-height: 1.75; resize: vertical; caret-color: var(--primary);
     }
     .editor-textarea::placeholder { color: var(--muted); opacity: 0.7; }
 
     .output-content {
-      min-height: 360px;
-      padding: 20px;
-      font-size: 14px;
-      line-height: 1.75;
-      color: var(--text);
-      white-space: pre-wrap;
-      word-break: break-word;
+      min-height: 360px; padding: 20px;
+      font-size: 14px; line-height: 1.75; color: var(--text);
+      white-space: pre-wrap; word-break: break-word;
     }
 
     .output-empty {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      min-height: 360px;
-      color: var(--muted);
-      font-size: 14px;
-      text-align: center;
-      padding: 40px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; min-height: 360px;
+      color: var(--muted); font-size: 14px; text-align: center; padding: 40px;
     }
     .output-empty-icon { font-size: 32px; opacity: 0.5; }
 
-    /* ── LOADING STATE ───────────────────────────────────────────── */
+    /* ── LOADING ── */
     .loading-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      min-height: 360px;
-      padding: 40px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px; min-height: 360px; padding: 40px;
     }
-    .loading-label {
-      font-size: 14px;
-      color: var(--muted);
-      font-weight: 500;
-    }
-    .loading-pass {
-      font-size: 12px;
-      color: var(--primary);
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-
-    .dots {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .loading-label { font-size: 14px; color: var(--muted); font-weight: 500; }
+    .loading-pass  { font-size: 12px; color: var(--primary); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+    .dots { display: flex; gap: 6px; align-items: center; }
     .dots span {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--primary);
+      width: 8px; height: 8px; border-radius: 50%; background: var(--primary);
       animation: dot-bounce 1.2s ease-in-out infinite;
     }
     .dots span:nth-child(2) { animation-delay: 0.2s; }
@@ -568,192 +197,84 @@
       40%            { transform: scale(1);   opacity: 1; }
     }
 
-    /* ── PANEL FOOTER ────────────────────────────────────────────── */
+    /* ── PANEL FOOTER ── */
     .panel-footer {
-      border-top: 1px solid var(--border);
-      padding: 10px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      border-top: 1px solid var(--border); padding: 10px 20px;
+      display: flex; align-items: center; justify-content: space-between;
     }
-
     .char-bar-wrap { flex: 1; max-width: 200px; }
     .char-bar-bg { height: 3px; background: var(--border); border-radius: 10px; overflow: hidden; }
     .char-bar-fill { height: 100%; background: var(--primary); border-radius: 10px; transition: width .3s, background .3s; width: 0%; }
     .char-bar-fill.warn { background: var(--warn); }
     .char-bar-fill.full { background: var(--danger); }
-
     .char-count { font-size: 11px; color: var(--muted); }
 
-    /* ── DETECTION BADGE ─────────────────────────────────────────── */
+    /* ── DETECTION BADGE ── */
     .detection-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(0,212,170,0.1);
-      border: 1px solid rgba(0,212,170,0.3);
-      border-radius: 100px;
-      padding: 4px 12px 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(0,212,170,0.1); border: 1px solid rgba(0,212,170,0.3);
+      border-radius: 100px; padding: 4px 12px 4px 8px;
+      font-size: 12px; font-weight: 600; color: var(--accent);
     }
-    .detection-badge-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--accent);
-    }
+    .detection-badge-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 
-    /* ── HUMANIZE BUTTON AREA ────────────────────────────────────── */
-    .action-area {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 20px;
-      margin-bottom: 32px;
-    }
+    /* ── ACTION AREA ── */
+    .action-area { display: flex; flex-direction: column; align-items: center; gap: 20px; margin-bottom: 32px; }
 
     .humanize-btn {
       background: linear-gradient(135deg, var(--primary), var(--primary-g));
-      color: #fff;
-      border: none;
-      padding: 18px 56px;
-      border-radius: 100px;
-      font-family: 'Inter', sans-serif;
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all .25s;
+      color: #fff; border: none;
+      padding: 18px 56px; border-radius: 100px;
+      font-family: 'Inter', sans-serif; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: all .25s;
       box-shadow: 0 0 50px rgba(108,92,231,0.4);
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      letter-spacing: -0.2px;
+      display: inline-flex; align-items: center; gap: 10px; letter-spacing: -0.2px;
     }
-    .humanize-btn:hover:not(:disabled) {
-      box-shadow: 0 0 70px rgba(108,92,231,0.6);
-      transform: translateY(-2px);
-    }
+    .humanize-btn:hover:not(:disabled) { box-shadow: 0 0 70px rgba(108,92,231,0.6); transform: translateY(-2px); }
     .humanize-btn:active:not(:disabled) { transform: translateY(0); }
     .humanize-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
 
-    /* ── FEATURE PILLS ───────────────────────────────────────────── */
-    .feature-pills {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      justify-content: center;
-    }
-
+    /* ── PILLS ── */
+    .feature-pills { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
     .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 100px;
-      padding: 6px 14px;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--muted);
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 100px; padding: 6px 14px;
+      font-size: 12px; font-weight: 500; color: var(--muted);
     }
-    .pill-icon { font-size: 12px; }
 
-    /* ── TOAST / ALERT ───────────────────────────────────────────── */
+    /* ── TOAST ── */
     .toast-area {
-      position: fixed;
-      bottom: 32px;
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 300;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      align-items: center;
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%);
+      z-index: 300; display: flex; flex-direction: column; gap: 8px; align-items: center;
     }
-
     .toast {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 12px 20px;
-      border-radius: 100px;
-      font-size: 13px;
-      font-weight: 500;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 20px; border-radius: 100px;
+      font-size: 13px; font-weight: 500;
       backdrop-filter: blur(12px);
-      animation: toast-in .3s ease-out;
-      pointer-events: none;
-      white-space: nowrap;
+      animation: toast-in .3s ease-out; pointer-events: none; white-space: nowrap;
     }
     .toast.error   { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); color: #FCA5A5; }
     .toast.warn    { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
     .toast.success { background: rgba(0,212,170,0.15); border: 1px solid rgba(0,212,170,0.35); color: #5EEAD4; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
-    @keyframes toast-in {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-    }
-
-    /* ── OUTPUT STATS ────────────────────────────────────────────── */
-    .output-stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .stat { font-size: 11px; color: var(--muted); }
-
-    .verify-link {
-      font-size: 12px;
-      color: var(--primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: color .2s;
-    }
+    .verify-link { font-size: 12px; color: var(--primary); display: inline-flex; align-items: center; gap: 4px; transition: color .2s; }
     .verify-link:hover { color: var(--primary-g); text-decoration: underline; }
 
-    /* ── KEY UPDATE MINI-MODAL ───────────────────────────────────── */
-    .key-modal {
-      position: fixed;
-      top: 80px; right: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border-h);
-      border-radius: var(--r-lg);
-      padding: 24px;
-      width: 340px;
-      z-index: 150;
-      display: none;
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    }
-    .key-modal.open { display: block; }
-    .key-modal-title {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 16px;
-      color: var(--subtle);
-    }
-    .key-modal-label {
-      font-size: 11px;
-      font-weight: 600;
-      color: var(--muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      margin-bottom: 6px;
-      display: block;
-    }
-
-    /* ── FOOTER ──────────────────────────────────────────────────── */
+    /* ── FOOTER ── */
     footer {
-      border-top: 1px solid var(--border);
-      padding: 24px 48px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-      position: relative;
-      z-index: 1;
+      border-top: 1px solid var(--border); padding: 24px 48px;
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--muted);
+      position: relative; z-index: 1;
     }
     footer .footer-brand { font-family: 'DM Serif Display', serif; font-size: 14px; }
     footer .footer-brand span { color: var(--accent); }
 
-    /* ── RESPONSIVE ──────────────────────────────────────────────── */
+    /* ── RESPONSIVE ── */
     @media (max-width: 900px) {
       .editor-grid { grid-template-columns: 1fr; }
       nav { padding: 14px 24px; }
@@ -768,173 +289,48 @@
     }
     @media (max-width: 600px) {
       .hero h1 { font-size: 36px; }
-      .modal-card { padding: 32px 20px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- ── BACKGROUND ORBS ── -->
   <div class="orbs">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- ── SETUP MODAL ── -->
-  <div class="modal-overlay" id="setupModal">
-    <div class="modal-card">
-      <div class="modal-logo">HomoSapien<span>Writer</span></div>
-      <p class="modal-tagline">Choose your AI provider and enter your API key.<br />Your key never leaves your browser.</p>
-
-      <!-- Provider Tabs -->
-      <div class="provider-tabs">
-        <button class="provider-tab active" id="tabGroq" onclick="switchProvider('groq')">
-          <span>Groq + Llama</span>
-          <span class="provider-tab-badge badge-free">FREE</span>
-        </button>
-        <button class="provider-tab" id="tabClaude" onclick="switchProvider('claude')">
-          <span>Claude Sonnet</span>
-          <span class="provider-tab-badge badge-pro">PREMIUM</span>
-        </button>
-      </div>
-
-      <!-- Groq Panel -->
-      <div class="provider-panel active" id="panelGroq">
-        <div class="modal-security">
-          <span class="modal-security-icon">&#128640;</span>
-          <span><strong>Groq is free.</strong> You get a free API key with generous limits. Uses open-source Llama 3.3 70B - one of the most powerful models available. No credit card needed.</span>
-        </div>
-
-        <label class="modal-label" for="groqKeyInput">Groq API Key</label>
-        <input
-          class="modal-input"
-          id="groqKeyInput"
-          type="password"
-          placeholder="gsk_..."
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <p class="modal-hint">
-          Get a free key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> &mdash; sign up takes 1 minute, no credit card.
-        </p>
-
-        <label class="modal-label" for="groqModelSelect">Model</label>
-        <select class="groq-model-select" id="groqModelSelect">
-          <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile (Recommended)</option>
-          <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant (Fastest, free)</option>
-          <option value="mixtral-8x7b-32768">Mixtral 8x7B (Alternative)</option>
-          <option value="gemma2-9b-it">Gemma 2 9B (Google, free)</option>
-        </select>
-        <p class="modal-hint" style="margin-top:-4px;">Llama 3.3 70B gives the best humanization quality.</p>
-      </div>
-
-      <!-- Claude Panel -->
-      <div class="provider-panel" id="panelClaude">
-        <div class="modal-security">
-          <span class="modal-security-icon">&#128274;</span>
-          <span>Your key is stored in <strong>localStorage</strong> on your device only. It goes directly to <strong>api.anthropic.com</strong> &mdash; nowhere else.</span>
-        </div>
-
-        <label class="modal-label" for="claudeKeyInput">Claude API Key</label>
-        <input
-          class="modal-input"
-          id="claudeKeyInput"
-          type="password"
-          placeholder="sk-ant-api03-..."
-          autocomplete="off"
-          spellcheck="false"
-        />
-        <p class="modal-hint">
-          Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Uses Claude Sonnet 4.6 for highest quality humanization.
-        </p>
-      </div>
-
-      <div class="modal-security" style="background:rgba(108,92,231,0.06);border-color:rgba(108,92,231,0.18);">
-        <span class="modal-security-icon" style="color:var(--primary-g);">&#128274;</span>
-        <span>Key stored locally in your browser. Never sent to our servers.</span>
-      </div>
-
-      <button class="btn-primary" id="setupSaveBtn" onclick="saveApiKey()">
-        <span>Save &amp; Start Humanizing</span>
-        <span>&#8594;</span>
-      </button>
-    </div>
-  </div>
-
-  <!-- ── KEY UPDATE MINI-MODAL ── -->
-  <div class="key-modal" id="keyModal">
-    <div class="key-modal-title">&#9881; Settings</div>
-
-    <div class="provider-tabs" style="margin-bottom:16px;">
-      <button class="provider-tab" id="settingsTabGroq" onclick="switchSettingsProvider('groq')">
-        <span>Groq</span>
-        <span class="provider-tab-badge badge-free">FREE</span>
-      </button>
-      <button class="provider-tab" id="settingsTabClaude" onclick="switchSettingsProvider('claude')">
-        <span>Claude</span>
-        <span class="provider-tab-badge badge-pro">PRO</span>
-      </button>
-    </div>
-
-    <div id="settingsPanelGroq">
-      <label class="key-modal-label">Groq API Key</label>
-      <input class="modal-input" id="settingsGroqKey" type="password" placeholder="gsk_..." style="margin-bottom:8px;" />
-      <label class="key-modal-label" style="margin-top:8px;">Model</label>
-      <select class="groq-model-select" id="settingsGroqModel" style="margin-bottom:12px;">
-        <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
-        <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
-        <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
-        <option value="gemma2-9b-it">Gemma 2 9B</option>
-      </select>
-    </div>
-
-    <div id="settingsPanelClaude" style="display:none;">
-      <label class="key-modal-label">Claude API Key</label>
-      <input class="modal-input" id="settingsClaudeKey" type="password" placeholder="sk-ant-..." style="margin-bottom:12px;" />
-    </div>
-
-    <div style="display:flex;gap:8px;">
-      <button class="btn-secondary" onclick="closeKeyModal()">Cancel</button>
-      <button class="btn-primary" style="flex:1;padding:10px 20px;font-size:13px;" onclick="updateApiKey()">Save</button>
-    </div>
-  </div>
-
-  <!-- ── NAV ── -->
   <nav>
     <div class="nav-brand">HomoSapien<span>Writer</span></div>
     <div class="nav-status">
       <div class="pulse-dot"></div>
       <span>ZeroGPT Bypass Mode Active</span>
     </div>
-    <div class="nav-actions">
-      <button class="btn-icon" onclick="toggleKeyModal()" title="Settings">&#9881;</button>
+    <div class="nav-free-badge">
+      &#127381; 100% Free &mdash; No Account Needed
     </div>
   </nav>
 
-  <!-- ── MAIN ── -->
   <main>
     <div class="container">
 
-      <!-- HERO -->
       <section class="hero">
         <div class="hero-badge">
           <div class="hero-badge-dot"></div>
-          <span id="heroBadgeText">Powered by Llama 3.3 70B &middot; 3-Pass Engine</span>
+          Powered by Llama 3.3 70B &middot; 3-Pass Engine &middot; Zero Detection
         </div>
         <h1>Make AI Text<br /><span class="gradient-text">Undetectable</span></h1>
-        <p class="hero-sub">Paste AI-written content. Get human-sounding text that beats ZeroGPT.</p>
+        <p class="hero-sub">Paste AI-written content. Get human-sounding text that beats ZeroGPT &mdash; free, no login.</p>
       </section>
 
-      <!-- EDITOR -->
       <section class="editor-section">
         <div class="editor-grid">
 
-          <!-- INPUT PANEL -->
-          <div class="panel" id="inputPanel">
+          <!-- INPUT -->
+          <div class="panel">
             <div class="panel-header">
               <div class="panel-title">
-                <span class="panel-title-icon">&#9998;</span>
+                <span>&#9998;</span>
                 <span>AI-Generated Text</span>
               </div>
               <div class="panel-actions">
@@ -946,45 +342,41 @@
               <textarea
                 class="editor-textarea"
                 id="inputText"
-                placeholder="Paste your AI-generated text here...&#10;&#10;The more text you paste, the better the humanization. Minimum 30 words recommended for reliable ZeroGPT bypass."
+                placeholder="Paste your AI-generated text here...&#10;&#10;Minimum 30 words recommended. The more text you provide, the better the humanization result."
                 oninput="onInputChange()"
                 onpaste="setTimeout(onInputChange, 0)"
               ></textarea>
             </div>
             <div class="panel-footer">
               <div class="char-bar-wrap">
-                <div class="char-bar-bg">
-                  <div class="char-bar-fill" id="charBar"></div>
-                </div>
+                <div class="char-bar-bg"><div class="char-bar-fill" id="charBar"></div></div>
               </div>
               <span class="char-count" id="charCount">0 / 8000</span>
             </div>
           </div>
 
-          <!-- OUTPUT PANEL -->
-          <div class="panel" id="outputPanel">
+          <!-- OUTPUT -->
+          <div class="panel">
             <div class="panel-header">
               <div class="panel-title">
-                <span class="panel-title-icon">&#10024;</span>
+                <span>&#10024;</span>
                 <span>Humanized Output</span>
               </div>
               <div class="panel-actions">
-                <div class="output-stats" id="outputStats" style="display:none;">
+                <div id="outputStats" style="display:none;">
                   <div class="detection-badge">
                     <div class="detection-badge-dot"></div>
                     <span>0% AI Detected</span>
                   </div>
                 </div>
-                <button class="btn-small" id="copyBtn" onclick="copyOutput()" style="display:none;">
-                  &#10063; Copy
-                </button>
+                <button class="btn-small" id="copyBtn" onclick="copyOutput()" style="display:none;">&#10063; Copy</button>
               </div>
             </div>
-            <div class="panel-body" id="outputBody">
+            <div class="panel-body">
               <div class="output-empty" id="outputEmpty">
                 <div class="output-empty-icon">&#10024;</div>
                 <div>Your humanized text will appear here</div>
-                <div style="font-size:12px;opacity:0.6;">Paste AI text on the left, then click Humanize</div>
+                <div style="font-size:12px;opacity:0.6;">Paste AI text on the left &rarr; click Humanize</div>
               </div>
               <div class="loading-state" id="outputLoading" style="display:none;">
                 <div class="dots"><span></span><span></span><span></span></div>
@@ -1000,187 +392,42 @@
               </a>
             </div>
           </div>
+
         </div>
 
-        <!-- HUMANIZE BUTTON -->
+        <!-- BUTTON -->
         <div class="action-area">
           <button class="humanize-btn" id="humanizeBtn" onclick="humanize()" disabled>
             <span id="humanizeBtnIcon">&#127775;</span>
             <span id="humanizeBtnText">Humanize Text</span>
           </button>
-
           <div class="feature-pills">
-            <div class="pill"><span class="pill-icon">&#128260;</span> 3-Pass Humanization</div>
-            <div class="pill"><span class="pill-icon">&#128302;</span> ZeroGPT Optimized</div>
-            <div class="pill" id="modelPill"><span class="pill-icon">&#129504;</span> <span id="modelPillText">Llama 3.3 70B</span></div>
-            <div class="pill"><span class="pill-icon">&#128274;</span> Key Stays Local</div>
-            <div class="pill"><span class="pill-icon">&#127381;</span> Open Source AI</div>
+            <div class="pill"><span>&#128260;</span> 3-Pass Humanization</div>
+            <div class="pill"><span>&#128302;</span> ZeroGPT Optimized</div>
+            <div class="pill"><span>&#129504;</span> Llama 3.3 70B</div>
+            <div class="pill"><span>&#127381;</span> Completely Free</div>
+            <div class="pill"><span>&#128274;</span> No Login Required</div>
           </div>
         </div>
       </section>
     </div>
   </main>
 
-  <!-- ── TOAST AREA ── -->
   <div class="toast-area" id="toastArea"></div>
 
-  <!-- ── FOOTER ── -->
   <footer>
     <div class="footer-brand">HomoSapien<span>Writer</span></div>
-    <div>Open-source AI. Built for humans.</div>
+    <div>Open-source AI. Built for humans. Zero cost.</div>
   </footer>
 
   <script>
-    // ── CONSTANTS ──────────────────────────────────────────────────
     const MAX_CHARS = 8000;
-
-    // ── STATE ──────────────────────────────────────────────────────
     let isProcessing = false;
     let currentOutput = '';
-    let setupProvider = 'groq'; // which tab is active in setup modal
-    let settingsProvider = 'groq';
 
-    // ── INIT ───────────────────────────────────────────────────────
-    window.addEventListener('DOMContentLoaded', () => {
-      const provider = localStorage.getItem('hs_provider') || 'groq';
-      const groqKey  = localStorage.getItem('hs_groq_key');
-      const claudeKey = localStorage.getItem('hs_claude_key');
-
-      const hasKey = provider === 'groq' ? !!groqKey : !!claudeKey;
-      if (!hasKey) {
-        document.getElementById('setupModal').classList.remove('hidden');
-        switchProvider(provider);
-      } else {
-        updateHeroBadge();
-        updateModelPill();
-      }
-    });
-
-    // ── PROVIDER TAB SWITCHING (Setup Modal) ───────────────────────
-    function switchProvider(p) {
-      setupProvider = p;
-      document.getElementById('tabGroq').classList.toggle('active', p === 'groq');
-      document.getElementById('tabClaude').classList.toggle('active', p === 'claude');
-      document.getElementById('panelGroq').classList.toggle('active', p === 'groq');
-      document.getElementById('panelClaude').classList.toggle('active', p === 'claude');
-    }
-
-    function switchSettingsProvider(p) {
-      settingsProvider = p;
-      document.getElementById('settingsTabGroq').classList.toggle('active', p === 'groq');
-      document.getElementById('settingsTabClaude').classList.toggle('active', p === 'claude');
-      document.getElementById('settingsPanelGroq').style.display = p === 'groq' ? 'block' : 'none';
-      document.getElementById('settingsPanelClaude').style.display = p === 'claude' ? 'block' : 'none';
-    }
-
-    // ── SAVE API KEY (Setup) ───────────────────────────────────────
-    function saveApiKey() {
-      if (setupProvider === 'groq') {
-        const key = document.getElementById('groqKeyInput').value.trim();
-        const model = document.getElementById('groqModelSelect').value;
-        if (!key) { showToast('Please enter your Groq API key.', 'warn'); return; }
-        if (!key.startsWith('gsk_')) {
-          showToast('Groq keys start with gsk_ - please check your key.', 'error');
-          return;
-        }
-        localStorage.setItem('hs_provider', 'groq');
-        localStorage.setItem('hs_groq_key', key);
-        localStorage.setItem('hs_groq_model', model);
-      } else {
-        const key = document.getElementById('claudeKeyInput').value.trim();
-        if (!key) { showToast('Please enter your Claude API key.', 'warn'); return; }
-        if (!key.startsWith('sk-ant-')) {
-          showToast('Claude keys start with sk-ant- - please check your key.', 'error');
-          return;
-        }
-        localStorage.setItem('hs_provider', 'claude');
-        localStorage.setItem('hs_claude_key', key);
-      }
-
-      document.getElementById('setupModal').classList.add('hidden');
-      updateHeroBadge();
-      updateModelPill();
-      showToast('All set! Ready to humanize.', 'success');
-    }
-
-    function updateHeroBadge() {
-      const p = localStorage.getItem('hs_provider') || 'groq';
-      const model = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
-      const labels = {
-        'llama-3.3-70b-versatile': 'Llama 3.3 70B',
-        'llama-3.1-8b-instant': 'Llama 3.1 8B',
-        'mixtral-8x7b-32768': 'Mixtral 8x7B',
-        'gemma2-9b-it': 'Gemma 2 9B'
-      };
-      if (p === 'groq') {
-        document.getElementById('heroBadgeText').textContent = `Powered by ${labels[model] || 'Llama 3.3 70B'} (Free) \u00B7 3-Pass Engine`;
-      } else {
-        document.getElementById('heroBadgeText').textContent = 'Powered by Claude Sonnet 4.6 \u00B7 3-Pass Engine';
-      }
-    }
-
-    function updateModelPill() {
-      const p = localStorage.getItem('hs_provider') || 'groq';
-      const model = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
-      const labels = {
-        'llama-3.3-70b-versatile': 'Llama 3.3 70B',
-        'llama-3.1-8b-instant': 'Llama 3.1 8B',
-        'mixtral-8x7b-32768': 'Mixtral 8x7B',
-        'gemma2-9b-it': 'Gemma 2 9B'
-      };
-      if (p === 'groq') {
-        document.getElementById('modelPillText').textContent = labels[model] || 'Llama 3.3 70B';
-      } else {
-        document.getElementById('modelPillText').textContent = 'Claude Sonnet 4.6';
-      }
-    }
-
-    // ── KEY UPDATE MODAL ───────────────────────────────────────────
-    function toggleKeyModal() {
-      const modal = document.getElementById('keyModal');
-      modal.classList.toggle('open');
-      if (modal.classList.contains('open')) {
-        const provider = localStorage.getItem('hs_provider') || 'groq';
-        settingsProvider = provider;
-        switchSettingsProvider(provider);
-        document.getElementById('settingsTabGroq').classList.toggle('active', provider === 'groq');
-        document.getElementById('settingsTabClaude').classList.toggle('active', provider === 'claude');
-        const savedModel = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
-        document.getElementById('settingsGroqModel').value = savedModel;
-      }
-    }
-
-    function closeKeyModal() {
-      document.getElementById('keyModal').classList.remove('open');
-    }
-
-    function updateApiKey() {
-      if (settingsProvider === 'groq') {
-        const key = document.getElementById('settingsGroqKey').value.trim();
-        const model = document.getElementById('settingsGroqModel').value;
-        if (key && !key.startsWith('gsk_')) {
-          showToast('Groq keys start with gsk_', 'error'); return;
-        }
-        if (key) localStorage.setItem('hs_groq_key', key);
-        localStorage.setItem('hs_provider', 'groq');
-        localStorage.setItem('hs_groq_model', model);
-      } else {
-        const key = document.getElementById('settingsClaudeKey').value.trim();
-        if (key && !key.startsWith('sk-ant-')) {
-          showToast('Claude keys start with sk-ant-', 'error'); return;
-        }
-        if (key) localStorage.setItem('hs_claude_key', key);
-        localStorage.setItem('hs_provider', 'claude');
-      }
-      closeKeyModal();
-      updateHeroBadge();
-      updateModelPill();
-      showToast('Settings saved.', 'success');
-    }
-
-    // ── INPUT HANDLING ─────────────────────────────────────────────
+    // ── INPUT ──────────────────────────────────────────────────────
     function onInputChange() {
-      const text = document.getElementById('inputText').value;
+      const text  = document.getElementById('inputText').value;
       const chars = text.length;
       const words = countWords(text);
 
@@ -1200,200 +447,73 @@
       onInputChange();
     }
 
-    function countWords(text) {
-      return text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+    function countWords(t) {
+      return t.trim() === '' ? 0 : t.trim().split(/\s+/).length;
     }
 
-    // ── GROQ API ───────────────────────────────────────────────────
-    async function callGroq(apiKey, model, systemPrompt, userMessage, temperature = 0.9) {
-      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${apiKey}`
-        },
-        body: JSON.stringify({
-          model: model,
-          temperature: temperature,
-          max_tokens: 4096,
-          messages: [
-            { role: 'system', content: systemPrompt },
-            { role: 'user', content: userMessage }
-          ]
-        })
-      });
-
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}));
-        const msg = err.error?.message || `HTTP ${resp.status}`;
-        if (resp.status === 401) throw new Error('GROQ_KEY_INVALID');
-        if (resp.status === 429) throw new Error('RATE_LIMIT');
-        throw new Error(msg);
-      }
-
-      const data = await resp.json();
-      return data.choices[0].message.content.trim();
-    }
-
-    // ── CLAUDE API ─────────────────────────────────────────────────
-    async function callClaude(apiKey, systemPrompt, userMessage, temperature = 0.9) {
-      const resp = await fetch('https://api.anthropic.com/v1/messages', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'x-api-key': apiKey,
-          'anthropic-version': '2023-06-01',
-          'anthropic-dangerous-direct-browser-access': 'true'
-        },
-        body: JSON.stringify({
-          model: 'claude-sonnet-4-6',
-          max_tokens: 4096,
-          temperature: temperature,
-          system: systemPrompt,
-          messages: [{ role: 'user', content: userMessage }]
-        })
-      });
-
-      if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}));
-        const msg = err.error?.message || `HTTP ${resp.status}`;
-        if (resp.status === 401) throw new Error('API_KEY_INVALID');
-        if (resp.status === 429) throw new Error('RATE_LIMIT');
-        throw new Error(msg);
-      }
-
-      const data = await resp.json();
-      return data.content[0].text.trim();
-    }
-
-    // ── UNIFIED AI CALL ────────────────────────────────────────────
-    async function callAI(systemPrompt, userMessage, temperature = 0.9) {
-      const provider = localStorage.getItem('hs_provider') || 'groq';
-
-      if (provider === 'groq') {
-        const apiKey = localStorage.getItem('hs_groq_key');
-        const model  = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
-        if (!apiKey) throw new Error('NO_KEY');
-        return callGroq(apiKey, model, systemPrompt, userMessage, temperature);
-      } else {
-        const apiKey = localStorage.getItem('hs_claude_key');
-        if (!apiKey) throw new Error('NO_KEY');
-        return callClaude(apiKey, systemPrompt, userMessage, temperature);
-      }
-    }
-
-    // ── HUMANIZATION PROMPTS ───────────────────────────────────────
-    const PASS1 = `You are a brutally honest editor who hates AI writing. Completely restructure and rewrite this AI-generated text so it reads like a real person wrote it. Rebuild it from scratch while keeping the exact same information.
-
-Rules (follow all of them without exception):
-1. Vary sentence length aggressively. Some sentences must be very short (under 8 words). Mix with medium (15-25 words) and occasional longer ones. Never three sentences in a row of similar length.
-2. Start at least two paragraphs with something other than "The", "This", or "In".
-3. Use contractions everywhere they fit: don't, it's, you'll, they're, we're, can't, won't, isn't, hasn't, I've, that's, there's, here's.
-4. DELETE these words entirely - restructure the sentence to not need them: Furthermore, Moreover, Additionally, In addition, In conclusion, It is worth noting, It is important to note, It is crucial, Delve, Utilize, Leverage, Paramount, Multifaceted, Comprehensive, Robust, Streamline, Synergy, Facilitate, Substantiate, Elucidate, Pivotal, Holistic.
-5. Never start a sentence with "This shows that", "This means that", or "This demonstrates".
-6. Break any paragraph longer than 4 sentences into 2 shorter ones.
-7. Output ONLY the rewritten text. No preamble, no "Here is:", nothing except the text.`;
-
-    const PASS2 = `You are editing a piece of writing to sound like it came from an opinionated, experienced human - not a robot trying to sound professional.
-
-Make these specific changes:
-1. Add 2-3 personal perspective markers scattered naturally: "Honestly,", "In my experience,", "The thing is,", "Here's the reality:", "What most people miss is", "I'd argue that". Only at the START of sentences when they fit - never force them.
-2. Replace at least 3 generic phrases with specific, vivid alternatives. Example: instead of "improve performance" say "cut load time in half". Instead of "enhance user experience" say "make it less frustrating". Be specific to the actual topic.
-3. Add one rhetorical question if it fits the topic naturally. Just one.
-4. Replace formal connectors with conversational ones: "however" -> "but", "therefore" -> "so", "consequently" -> "because of that", "nevertheless" -> "still".
-5. Do not add new information. Do not remove key points. Only change HOW it sounds.
-6. Output ONLY the edited text. Nothing else.`;
-
-    const PASS3 = `You are doing a final quality pass on human-written text. Eliminate any remaining AI patterns.
-
-Do the following:
-1. Remove these AI-style phrases: "plays a crucial role", "in today's world", "in the digital age", "it's essential to understand", "a wide range of", "is designed to", "when it comes to", "in order to" (replace with "to"), "due to the fact that" (replace with "because"), "take into account" (replace with "consider"), "it is imperative", "one must consider".
-2. If more than 2 sentences in a row start with the same word, change one.
-3. Add one small human imperfection - a brief parenthetical aside, a quick clarification. Example: "(and yes, this matters more than people think)" or "- which is rarer than it sounds".
-4. Keep all contractions from previous passes. Add more if formal phrasing crept back.
-5. Ensure genuine tonal variation between paragraphs - not everything the same tone.
-6. Output ONLY the final text. No explanations, no "Here is:", no prefixes. Just the text.`;
-
-    // ── CHUNK LARGE TEXTS ──────────────────────────────────────────
-    function chunkText(text, maxWords = 600) {
+    // ── CHUNK TEXT ─────────────────────────────────────────────────
+    function chunkText(text, maxChars = 3500) {
+      if (text.length <= maxChars) return [text];
       const paragraphs = text.split(/\n\n+/);
       const chunks = [];
-      let current = [];
-      let currentWords = 0;
-
+      let current = '';
       for (const para of paragraphs) {
-        const paraWords = countWords(para);
-        if (currentWords + paraWords > maxWords && current.length > 0) {
-          chunks.push(current.join('\n\n'));
-          current = [para];
-          currentWords = paraWords;
+        if ((current + '\n\n' + para).length > maxChars && current.length > 0) {
+          chunks.push(current.trim());
+          current = para;
         } else {
-          current.push(para);
-          currentWords += paraWords;
+          current = current ? current + '\n\n' + para : para;
         }
       }
-      if (current.length > 0) chunks.push(current.join('\n\n'));
-      return chunks;
+      if (current.trim()) chunks.push(current.trim());
+      return chunks.length ? chunks : [text.substring(0, maxChars)];
     }
 
     // ── HUMANIZE ───────────────────────────────────────────────────
     async function humanize() {
       if (isProcessing) return;
 
-      const provider = localStorage.getItem('hs_provider') || 'groq';
-      const groqKey  = localStorage.getItem('hs_groq_key');
-      const claudeKey = localStorage.getItem('hs_claude_key');
-      const hasKey = provider === 'groq' ? !!groqKey : !!claudeKey;
-
-      if (!hasKey) {
-        document.getElementById('setupModal').classList.remove('hidden');
-        return;
-      }
-
       const rawText = document.getElementById('inputText').value.trim();
       const words = countWords(rawText);
       if (words < 5) { showToast('Please paste some text first.', 'warn'); return; }
-      if (words < 30) showToast('For best results, paste at least 30 words.', 'warn');
+      if (words < 30) showToast('For best ZeroGPT bypass, use at least 30 words.', 'warn');
 
       const text = rawText.length > MAX_CHARS ? rawText.substring(0, MAX_CHARS) : rawText;
 
       setProcessing(true);
-      hideOutput();
+      setPassLabel('Starting...');
 
       try {
-        const chunks = chunkText(text, 600);
-        const humanizedChunks = [];
+        const chunks = chunkText(text, 3500);
+        const results = [];
 
-        for (let ci = 0; ci < chunks.length; ci++) {
-          const chunk = chunks[ci];
-          const suffix = chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : '';
+        for (let i = 0; i < chunks.length; i++) {
+          const suffix = chunks.length > 1 ? ` (${i + 1}/${chunks.length})` : '';
+          setPassLabel('Processing' + suffix + '...');
 
-          setPassLabel('Pass 1/3 - Structural Rewrite' + suffix);
-          const p1 = await callAI(PASS1, chunk, 0.95);
+          const resp = await fetch('/api/humanize', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text: chunks[i] })
+          });
 
-          setPassLabel('Pass 2/3 - Voice Injection' + suffix);
-          const p2 = await callAI(PASS2, p1, 0.85);
+          if (!resp.ok) {
+            const err = await resp.json().catch(() => ({}));
+            const msg = err.error || `Server error (${resp.status})`;
+            if (resp.status === 429) throw new Error('Rate limit hit. Wait 30 seconds and try again.');
+            throw new Error(msg);
+          }
 
-          setPassLabel('Pass 3/3 - Anti-Detection Polish' + suffix);
-          const p3 = await callAI(PASS3, p2, 0.75);
-
-          humanizedChunks.push(p3);
+          const data = await resp.json();
+          if (!data.result) throw new Error('Empty response from server.');
+          results.push(data.result);
         }
 
-        currentOutput = humanizedChunks.join('\n\n');
+        currentOutput = results.join('\n\n');
         showOutput(currentOutput);
 
       } catch (err) {
-        let msg = 'Something went wrong. Please try again.';
-        if (err.message === 'NO_KEY' || err.message === 'GROQ_KEY_INVALID' || err.message === 'API_KEY_INVALID') {
-          msg = 'Invalid API key. Click the \u2699 gear icon to update it.';
-          document.getElementById('setupModal').classList.remove('hidden');
-        } else if (err.message === 'RATE_LIMIT') {
-          msg = 'Rate limit hit. Wait 30 seconds and try again.';
-        } else {
-          msg = 'Error: ' + err.message;
-        }
-        showToast(msg, 'error');
+        showToast(err.message, 'error');
         showEmpty();
       } finally {
         setProcessing(false);
@@ -1419,18 +539,13 @@ Do the following:
     }
 
     function showLoading() {
-      document.getElementById('outputEmpty').style.display    = 'none';
-      document.getElementById('outputText').style.display     = 'none';
-      document.getElementById('outputLoading').style.display  = 'flex';
-      document.getElementById('copyBtn').style.display        = 'none';
-      document.getElementById('outputStats').style.display    = 'none';
-      document.getElementById('outputWordCount').style.display = 'none';
-      document.getElementById('verifyLink').style.display     = 'none';
-    }
-
-    function hideOutput() {
-      document.getElementById('outputLoading').style.display = 'none';
+      document.getElementById('outputEmpty').style.display   = 'none';
       document.getElementById('outputText').style.display    = 'none';
+      document.getElementById('outputLoading').style.display = 'flex';
+      document.getElementById('copyBtn').style.display       = 'none';
+      document.getElementById('outputStats').style.display   = 'none';
+      document.getElementById('outputWordCount').style.display = 'none';
+      document.getElementById('verifyLink').style.display    = 'none';
     }
 
     function showEmpty() {
@@ -1457,7 +572,6 @@ Do the following:
       document.getElementById('loadingPass').textContent = label;
     }
 
-    // ── COPY ───────────────────────────────────────────────────────
     async function copyOutput() {
       if (!currentOutput) return;
       try {
@@ -1467,11 +581,10 @@ Do the following:
         btn.classList.add('copied');
         setTimeout(() => { btn.innerHTML = '\u2398 Copy'; btn.classList.remove('copied'); }, 2000);
       } catch {
-        showToast('Select the text and copy manually (Ctrl+C).', 'warn');
+        showToast('Select the text manually and press Ctrl+C.', 'warn');
       }
     }
 
-    // ── TOAST ──────────────────────────────────────────────────────
     function showToast(msg, type = 'error') {
       const area = document.getElementById('toastArea');
       const t = document.createElement('div');
@@ -1481,22 +594,6 @@ Do the following:
       area.appendChild(t);
       setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 6000);
     }
-
-    // ── CLOSE MINI-MODAL ON OUTSIDE CLICK ─────────────────────────
-    document.addEventListener('click', e => {
-      const modal = document.getElementById('keyModal');
-      if (!modal.classList.contains('open')) return;
-      if (!e.target.closest('#keyModal') && !e.target.closest('[onclick="toggleKeyModal()"]')) {
-        modal.classList.remove('open');
-      }
-    });
-
-    // ── ENTER KEY IN SETUP MODAL ───────────────────────────────────
-    ['groqKeyInput','claudeKeyInput'].forEach(id => {
-      document.getElementById(id).addEventListener('keydown', e => {
-        if (e.key === 'Enter') saveApiKey();
-      });
-    });
   </script>
 </body>
 </html>
