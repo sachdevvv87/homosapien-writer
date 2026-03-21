@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>HomoSapien Writer - AI Text Humanizer | Beat ZeroGPT</title>
-  <meta name="description" content="Humanize AI-generated text to pass ZeroGPT detection at 0%. Three-pass Claude AI humanization engine." />
+  <meta name="description" content="Humanize AI-generated text to pass ZeroGPT detection at 0%. Three-pass humanization engine powered by Llama 3.3 70B or Claude." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet" />
 
@@ -132,7 +132,7 @@
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(7,9,15,0.9);
+      background: rgba(7,9,15,0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       z-index: 200;
@@ -148,7 +148,7 @@
       border: 1px solid var(--border-h);
       border-radius: var(--r-lg);
       padding: 48px;
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
       text-align: center;
       position: relative;
@@ -165,13 +165,58 @@
     .modal-tagline {
       font-size: 14px;
       color: var(--muted);
-      margin-bottom: 32px;
+      margin-bottom: 28px;
       line-height: 1.6;
     }
 
+    /* ── PROVIDER TABS ───────────────────────────────────────────── */
+    .provider-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: var(--surface2);
+      border-radius: var(--r);
+      padding: 4px;
+    }
+
+    .provider-tab {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .provider-tab:hover { color: var(--subtle); }
+    .provider-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .provider-tab-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 100px;
+      letter-spacing: 0.04em;
+    }
+    .badge-free { background: rgba(0,212,170,0.15); color: var(--accent); }
+    .badge-pro  { background: rgba(108,92,231,0.15); color: var(--primary-g); }
+
+    .provider-panel { display: none; }
+    .provider-panel.active { display: block; text-align: left; }
+
     .modal-label {
       display: block;
-      text-align: left;
       font-size: 12px;
       font-weight: 600;
       color: var(--muted);
@@ -190,7 +235,7 @@
       font-family: 'Inter', sans-serif;
       font-size: 14px;
       outline: none;
-      margin-bottom: 24px;
+      margin-bottom: 10px;
       transition: border-color .2s;
     }
     .modal-input:focus { border-color: var(--primary); }
@@ -199,27 +244,47 @@
     .modal-hint {
       font-size: 12px;
       color: var(--muted);
-      margin-top: -16px;
-      margin-bottom: 24px;
-      text-align: left;
+      margin-bottom: 20px;
+      line-height: 1.5;
     }
     .modal-hint a { color: var(--primary); }
     .modal-hint a:hover { text-decoration: underline; }
 
     .modal-security {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       gap: 8px;
       font-size: 12px;
       color: var(--muted);
-      background: rgba(0,212,170,0.08);
-      border: 1px solid rgba(0,212,170,0.2);
+      background: rgba(0,212,170,0.06);
+      border: 1px solid rgba(0,212,170,0.18);
       border-radius: 10px;
       padding: 10px 14px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
+      line-height: 1.5;
       text-align: left;
     }
-    .modal-security-icon { color: var(--accent); flex-shrink: 0; font-size: 14px; }
+    .modal-security-icon { color: var(--accent); flex-shrink: 0; font-size: 14px; margin-top: 1px; }
+
+    .groq-model-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: border-color .2s;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238892A4' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+    .groq-model-select:focus { border-color: var(--primary); }
 
     /* ── BUTTONS ─────────────────────────────────────────────────── */
     .btn-primary {
@@ -321,6 +386,35 @@
       color: var(--muted);
       margin-bottom: 0;
       font-weight: 400;
+    }
+
+    /* ── ACTIVE PROVIDER INDICATOR ───────────────────────────────── */
+    .active-provider-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 28px;
+    }
+    .active-provider-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 14px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid;
+    }
+    .active-provider-pill.groq {
+      background: rgba(0,212,170,0.08);
+      border-color: rgba(0,212,170,0.25);
+      color: var(--accent);
+    }
+    .active-provider-pill.claude {
+      background: rgba(108,92,231,0.08);
+      border-color: rgba(108,92,231,0.25);
+      color: var(--primary-g);
     }
 
     /* ── EDITOR SECTION ──────────────────────────────────────────── */
@@ -589,6 +683,7 @@
       backdrop-filter: blur(12px);
       animation: toast-in .3s ease-out;
       pointer-events: none;
+      white-space: nowrap;
     }
     .toast.error   { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.35); color: #FCA5A5; }
     .toast.warn    { background: rgba(245,158,11,0.15); border: 1px solid rgba(245,158,11,0.35); color: #FCD34D; }
@@ -599,16 +694,10 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    /* ── OUTPUT STATS ROW ────────────────────────────────────────── */
-    .output-stats {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
+    /* ── OUTPUT STATS ────────────────────────────────────────────── */
+    .output-stats { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .stat { font-size: 11px; color: var(--muted); }
 
-    /* ── VERIFY LINK ─────────────────────────────────────────────── */
     .verify-link {
       font-size: 12px;
       color: var(--primary);
@@ -618,6 +707,36 @@
       transition: color .2s;
     }
     .verify-link:hover { color: var(--primary-g); text-decoration: underline; }
+
+    /* ── KEY UPDATE MINI-MODAL ───────────────────────────────────── */
+    .key-modal {
+      position: fixed;
+      top: 80px; right: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border-h);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      width: 340px;
+      z-index: 150;
+      display: none;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .key-modal.open { display: block; }
+    .key-modal-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--subtle);
+    }
+    .key-modal-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      display: block;
+    }
 
     /* ── FOOTER ──────────────────────────────────────────────────── */
     footer {
@@ -634,26 +753,6 @@
     footer .footer-brand { font-family: 'DM Serif Display', serif; font-size: 14px; }
     footer .footer-brand span { color: var(--accent); }
 
-    /* ── KEY UPDATE MODAL ────────────────────────────────────────── */
-    .key-modal {
-      position: fixed;
-      top: 80px; right: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border-h);
-      border-radius: var(--r-lg);
-      padding: 24px;
-      width: 320px;
-      z-index: 150;
-      display: none;
-    }
-    .key-modal.open { display: block; }
-    .key-modal-title {
-      font-size: 14px;
-      font-weight: 600;
-      margin-bottom: 12px;
-      color: var(--subtle);
-    }
-
     /* ── RESPONSIVE ──────────────────────────────────────────────── */
     @media (max-width: 900px) {
       .editor-grid { grid-template-columns: 1fr; }
@@ -667,10 +766,9 @@
       .hero { padding: 40px 0 32px; }
       .humanize-btn { padding: 16px 40px; font-size: 15px; }
     }
-
     @media (max-width: 600px) {
       .hero h1 { font-size: 36px; }
-      .modal-card { padding: 32px 24px; }
+      .modal-card { padding: 32px 20px; }
     }
   </style>
 </head>
@@ -683,35 +781,82 @@
     <div class="orb orb-3"></div>
   </div>
 
-  <!-- ── API KEY SETUP MODAL ── -->
+  <!-- ── SETUP MODAL ── -->
   <div class="modal-overlay" id="setupModal">
     <div class="modal-card">
       <div class="modal-logo">HomoSapien<span>Writer</span></div>
-      <p class="modal-tagline">
-        Enter your Claude API key to get started.<br />
-        Your key is stored only in your browser - never on any server.
-      </p>
+      <p class="modal-tagline">Choose your AI provider and enter your API key.<br />Your key never leaves your browser.</p>
 
-      <div class="modal-security">
-        <span class="modal-security-icon">🔒</span>
-        <span>Key is stored in <strong>localStorage</strong> on your device. It goes only to <strong>api.anthropic.com</strong> - nowhere else.</span>
+      <!-- Provider Tabs -->
+      <div class="provider-tabs">
+        <button class="provider-tab active" id="tabGroq" onclick="switchProvider('groq')">
+          <span>Groq + Llama</span>
+          <span class="provider-tab-badge badge-free">FREE</span>
+        </button>
+        <button class="provider-tab" id="tabClaude" onclick="switchProvider('claude')">
+          <span>Claude Sonnet</span>
+          <span class="provider-tab-badge badge-pro">PREMIUM</span>
+        </button>
       </div>
 
-      <label class="modal-label" for="setupKeyInput">Claude API Key</label>
-      <input
-        class="modal-input"
-        id="setupKeyInput"
-        type="password"
-        placeholder="sk-ant-api03-..."
-        autocomplete="off"
-        spellcheck="false"
-      />
-      <p class="modal-hint">
-        Don't have a key? <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get one free at console.anthropic.com</a>
-      </p>
+      <!-- Groq Panel -->
+      <div class="provider-panel active" id="panelGroq">
+        <div class="modal-security">
+          <span class="modal-security-icon">&#128640;</span>
+          <span><strong>Groq is free.</strong> You get a free API key with generous limits. Uses open-source Llama 3.3 70B - one of the most powerful models available. No credit card needed.</span>
+        </div>
+
+        <label class="modal-label" for="groqKeyInput">Groq API Key</label>
+        <input
+          class="modal-input"
+          id="groqKeyInput"
+          type="password"
+          placeholder="gsk_..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="modal-hint">
+          Get a free key at <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a> &mdash; sign up takes 1 minute, no credit card.
+        </p>
+
+        <label class="modal-label" for="groqModelSelect">Model</label>
+        <select class="groq-model-select" id="groqModelSelect">
+          <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile (Recommended)</option>
+          <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant (Fastest, free)</option>
+          <option value="mixtral-8x7b-32768">Mixtral 8x7B (Alternative)</option>
+          <option value="gemma2-9b-it">Gemma 2 9B (Google, free)</option>
+        </select>
+        <p class="modal-hint" style="margin-top:-4px;">Llama 3.3 70B gives the best humanization quality.</p>
+      </div>
+
+      <!-- Claude Panel -->
+      <div class="provider-panel" id="panelClaude">
+        <div class="modal-security">
+          <span class="modal-security-icon">&#128274;</span>
+          <span>Your key is stored in <strong>localStorage</strong> on your device only. It goes directly to <strong>api.anthropic.com</strong> &mdash; nowhere else.</span>
+        </div>
+
+        <label class="modal-label" for="claudeKeyInput">Claude API Key</label>
+        <input
+          class="modal-input"
+          id="claudeKeyInput"
+          type="password"
+          placeholder="sk-ant-api03-..."
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <p class="modal-hint">
+          Get a key at <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a>. Uses Claude Sonnet 4.6 for highest quality humanization.
+        </p>
+      </div>
+
+      <div class="modal-security" style="background:rgba(108,92,231,0.06);border-color:rgba(108,92,231,0.18);">
+        <span class="modal-security-icon" style="color:var(--primary-g);">&#128274;</span>
+        <span>Key stored locally in your browser. Never sent to our servers.</span>
+      </div>
 
       <button class="btn-primary" id="setupSaveBtn" onclick="saveApiKey()">
-        <span>Save &amp; Start Writing</span>
+        <span>Save &amp; Start Humanizing</span>
         <span>&#8594;</span>
       </button>
     </div>
@@ -719,16 +864,36 @@
 
   <!-- ── KEY UPDATE MINI-MODAL ── -->
   <div class="key-modal" id="keyModal">
-    <div class="key-modal-title">Update API Key</div>
-    <input
-      class="modal-input"
-      id="updateKeyInput"
-      type="password"
-      placeholder="sk-ant-api03-..."
-      autocomplete="off"
-      spellcheck="false"
-      style="margin-bottom:12px;"
-    />
+    <div class="key-modal-title">&#9881; Settings</div>
+
+    <div class="provider-tabs" style="margin-bottom:16px;">
+      <button class="provider-tab" id="settingsTabGroq" onclick="switchSettingsProvider('groq')">
+        <span>Groq</span>
+        <span class="provider-tab-badge badge-free">FREE</span>
+      </button>
+      <button class="provider-tab" id="settingsTabClaude" onclick="switchSettingsProvider('claude')">
+        <span>Claude</span>
+        <span class="provider-tab-badge badge-pro">PRO</span>
+      </button>
+    </div>
+
+    <div id="settingsPanelGroq">
+      <label class="key-modal-label">Groq API Key</label>
+      <input class="modal-input" id="settingsGroqKey" type="password" placeholder="gsk_..." style="margin-bottom:8px;" />
+      <label class="key-modal-label" style="margin-top:8px;">Model</label>
+      <select class="groq-model-select" id="settingsGroqModel" style="margin-bottom:12px;">
+        <option value="llama-3.3-70b-versatile">Llama 3.3 70B Versatile</option>
+        <option value="llama-3.1-8b-instant">Llama 3.1 8B Instant</option>
+        <option value="mixtral-8x7b-32768">Mixtral 8x7B</option>
+        <option value="gemma2-9b-it">Gemma 2 9B</option>
+      </select>
+    </div>
+
+    <div id="settingsPanelClaude" style="display:none;">
+      <label class="key-modal-label">Claude API Key</label>
+      <input class="modal-input" id="settingsClaudeKey" type="password" placeholder="sk-ant-..." style="margin-bottom:12px;" />
+    </div>
+
     <div style="display:flex;gap:8px;">
       <button class="btn-secondary" onclick="closeKeyModal()">Cancel</button>
       <button class="btn-primary" style="flex:1;padding:10px 20px;font-size:13px;" onclick="updateApiKey()">Save</button>
@@ -743,7 +908,7 @@
       <span>ZeroGPT Bypass Mode Active</span>
     </div>
     <div class="nav-actions">
-      <button class="btn-icon" onclick="toggleKeyModal()" title="Update API Key">&#9881;</button>
+      <button class="btn-icon" onclick="toggleKeyModal()" title="Settings">&#9881;</button>
     </div>
   </nav>
 
@@ -755,7 +920,7 @@
       <section class="hero">
         <div class="hero-badge">
           <div class="hero-badge-dot"></div>
-          Powered by Claude Sonnet 4.6 &middot; 3-Pass Engine
+          <span id="heroBadgeText">Powered by Llama 3.3 70B &middot; 3-Pass Engine</span>
         </div>
         <h1>Make AI Text<br /><span class="gradient-text">Undetectable</span></h1>
         <p class="hero-sub">Paste AI-written content. Get human-sounding text that beats ZeroGPT.</p>
@@ -805,7 +970,7 @@
               </div>
               <div class="panel-actions">
                 <div class="output-stats" id="outputStats" style="display:none;">
-                  <div class="detection-badge" id="detectionBadge">
+                  <div class="detection-badge">
                     <div class="detection-badge-dot"></div>
                     <span>0% AI Detected</span>
                   </div>
@@ -816,22 +981,19 @@
               </div>
             </div>
             <div class="panel-body" id="outputBody">
-              <!-- Empty state -->
               <div class="output-empty" id="outputEmpty">
                 <div class="output-empty-icon">&#10024;</div>
                 <div>Your humanized text will appear here</div>
                 <div style="font-size:12px;opacity:0.6;">Paste AI text on the left, then click Humanize</div>
               </div>
-              <!-- Loading state -->
               <div class="loading-state" id="outputLoading" style="display:none;">
                 <div class="dots"><span></span><span></span><span></span></div>
-                <div class="loading-label" id="loadingLabel">Humanizing your text...</div>
+                <div class="loading-label">Humanizing your text...</div>
                 <div class="loading-pass" id="loadingPass">Initializing</div>
               </div>
-              <!-- Output text -->
               <div class="output-content" id="outputText" style="display:none;"></div>
             </div>
-            <div class="panel-footer" id="outputFooter" style="justify-content:flex-end;gap:12px;">
+            <div class="panel-footer" style="justify-content:flex-end;gap:12px;">
               <span class="stat" id="outputWordCount" style="display:none;"></span>
               <a class="verify-link" id="verifyLink" href="https://www.zerogpt.com/" target="_blank" rel="noopener" style="display:none;">
                 Verify on ZeroGPT &#8599;
@@ -850,8 +1012,9 @@
           <div class="feature-pills">
             <div class="pill"><span class="pill-icon">&#128260;</span> 3-Pass Humanization</div>
             <div class="pill"><span class="pill-icon">&#128302;</span> ZeroGPT Optimized</div>
-            <div class="pill"><span class="pill-icon">&#129302;</span> Claude Sonnet 4.6</div>
+            <div class="pill" id="modelPill"><span class="pill-icon">&#129504;</span> <span id="modelPillText">Llama 3.3 70B</span></div>
             <div class="pill"><span class="pill-icon">&#128274;</span> Key Stays Local</div>
+            <div class="pill"><span class="pill-icon">&#127381;</span> Open Source AI</div>
           </div>
         </div>
       </section>
@@ -864,44 +1027,126 @@
   <!-- ── FOOTER ── -->
   <footer>
     <div class="footer-brand">HomoSapien<span>Writer</span></div>
-    <div>Built for humans. Powered by Claude.</div>
+    <div>Open-source AI. Built for humans.</div>
   </footer>
 
   <script>
-    // ── STATE ──────────────────────────────────────────────────────
+    // ── CONSTANTS ──────────────────────────────────────────────────
     const MAX_CHARS = 8000;
+
+    // ── STATE ──────────────────────────────────────────────────────
     let isProcessing = false;
     let currentOutput = '';
+    let setupProvider = 'groq'; // which tab is active in setup modal
+    let settingsProvider = 'groq';
 
     // ── INIT ───────────────────────────────────────────────────────
     window.addEventListener('DOMContentLoaded', () => {
-      const key = localStorage.getItem('hs_claude_key');
-      if (!key) {
+      const provider = localStorage.getItem('hs_provider') || 'groq';
+      const groqKey  = localStorage.getItem('hs_groq_key');
+      const claudeKey = localStorage.getItem('hs_claude_key');
+
+      const hasKey = provider === 'groq' ? !!groqKey : !!claudeKey;
+      if (!hasKey) {
         document.getElementById('setupModal').classList.remove('hidden');
+        switchProvider(provider);
+      } else {
+        updateHeroBadge();
+        updateModelPill();
       }
     });
 
-    // ── API KEY MANAGEMENT ─────────────────────────────────────────
-    function saveApiKey() {
-      const input = document.getElementById('setupKeyInput');
-      const key = input.value.trim();
-      if (!key) { showToast('Please enter your API key.', 'warn'); return; }
-      if (!key.startsWith('sk-ant-')) {
-        showToast('That doesn\'t look like a Claude API key. It should start with sk-ant-', 'error');
-        return;
-      }
-      localStorage.setItem('hs_claude_key', key);
-      document.getElementById('setupModal').classList.add('hidden');
-      showToast('API key saved. You\'re ready to humanize!', 'success');
+    // ── PROVIDER TAB SWITCHING (Setup Modal) ───────────────────────
+    function switchProvider(p) {
+      setupProvider = p;
+      document.getElementById('tabGroq').classList.toggle('active', p === 'groq');
+      document.getElementById('tabClaude').classList.toggle('active', p === 'claude');
+      document.getElementById('panelGroq').classList.toggle('active', p === 'groq');
+      document.getElementById('panelClaude').classList.toggle('active', p === 'claude');
     }
 
+    function switchSettingsProvider(p) {
+      settingsProvider = p;
+      document.getElementById('settingsTabGroq').classList.toggle('active', p === 'groq');
+      document.getElementById('settingsTabClaude').classList.toggle('active', p === 'claude');
+      document.getElementById('settingsPanelGroq').style.display = p === 'groq' ? 'block' : 'none';
+      document.getElementById('settingsPanelClaude').style.display = p === 'claude' ? 'block' : 'none';
+    }
+
+    // ── SAVE API KEY (Setup) ───────────────────────────────────────
+    function saveApiKey() {
+      if (setupProvider === 'groq') {
+        const key = document.getElementById('groqKeyInput').value.trim();
+        const model = document.getElementById('groqModelSelect').value;
+        if (!key) { showToast('Please enter your Groq API key.', 'warn'); return; }
+        if (!key.startsWith('gsk_')) {
+          showToast('Groq keys start with gsk_ - please check your key.', 'error');
+          return;
+        }
+        localStorage.setItem('hs_provider', 'groq');
+        localStorage.setItem('hs_groq_key', key);
+        localStorage.setItem('hs_groq_model', model);
+      } else {
+        const key = document.getElementById('claudeKeyInput').value.trim();
+        if (!key) { showToast('Please enter your Claude API key.', 'warn'); return; }
+        if (!key.startsWith('sk-ant-')) {
+          showToast('Claude keys start with sk-ant- - please check your key.', 'error');
+          return;
+        }
+        localStorage.setItem('hs_provider', 'claude');
+        localStorage.setItem('hs_claude_key', key);
+      }
+
+      document.getElementById('setupModal').classList.add('hidden');
+      updateHeroBadge();
+      updateModelPill();
+      showToast('All set! Ready to humanize.', 'success');
+    }
+
+    function updateHeroBadge() {
+      const p = localStorage.getItem('hs_provider') || 'groq';
+      const model = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
+      const labels = {
+        'llama-3.3-70b-versatile': 'Llama 3.3 70B',
+        'llama-3.1-8b-instant': 'Llama 3.1 8B',
+        'mixtral-8x7b-32768': 'Mixtral 8x7B',
+        'gemma2-9b-it': 'Gemma 2 9B'
+      };
+      if (p === 'groq') {
+        document.getElementById('heroBadgeText').textContent = `Powered by ${labels[model] || 'Llama 3.3 70B'} (Free) \u00B7 3-Pass Engine`;
+      } else {
+        document.getElementById('heroBadgeText').textContent = 'Powered by Claude Sonnet 4.6 \u00B7 3-Pass Engine';
+      }
+    }
+
+    function updateModelPill() {
+      const p = localStorage.getItem('hs_provider') || 'groq';
+      const model = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
+      const labels = {
+        'llama-3.3-70b-versatile': 'Llama 3.3 70B',
+        'llama-3.1-8b-instant': 'Llama 3.1 8B',
+        'mixtral-8x7b-32768': 'Mixtral 8x7B',
+        'gemma2-9b-it': 'Gemma 2 9B'
+      };
+      if (p === 'groq') {
+        document.getElementById('modelPillText').textContent = labels[model] || 'Llama 3.3 70B';
+      } else {
+        document.getElementById('modelPillText').textContent = 'Claude Sonnet 4.6';
+      }
+    }
+
+    // ── KEY UPDATE MODAL ───────────────────────────────────────────
     function toggleKeyModal() {
       const modal = document.getElementById('keyModal');
       modal.classList.toggle('open');
       if (modal.classList.contains('open')) {
-        const existing = localStorage.getItem('hs_claude_key') || '';
-        document.getElementById('updateKeyInput').value = existing ? '••••••••••••••••' : '';
-        document.getElementById('updateKeyInput').focus();
+        const provider = localStorage.getItem('hs_provider') || 'groq';
+        settingsProvider = provider;
+        switchSettingsProvider(provider);
+        document.getElementById('settingsTabGroq').classList.toggle('active', provider === 'groq');
+        document.getElementById('settingsTabClaude').classList.toggle('active', provider === 'claude');
+        const savedModel = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
+        document.getElementById('settingsGroqModel').value = savedModel;
       }
     }
 
@@ -910,21 +1155,28 @@
     }
 
     function updateApiKey() {
-      const val = document.getElementById('updateKeyInput').value.trim();
-      if (!val || val.startsWith('••')) { closeKeyModal(); return; }
-      if (!val.startsWith('sk-ant-')) {
-        showToast('Invalid key format. Must start with sk-ant-', 'error');
-        return;
+      if (settingsProvider === 'groq') {
+        const key = document.getElementById('settingsGroqKey').value.trim();
+        const model = document.getElementById('settingsGroqModel').value;
+        if (key && !key.startsWith('gsk_')) {
+          showToast('Groq keys start with gsk_', 'error'); return;
+        }
+        if (key) localStorage.setItem('hs_groq_key', key);
+        localStorage.setItem('hs_provider', 'groq');
+        localStorage.setItem('hs_groq_model', model);
+      } else {
+        const key = document.getElementById('settingsClaudeKey').value.trim();
+        if (key && !key.startsWith('sk-ant-')) {
+          showToast('Claude keys start with sk-ant-', 'error'); return;
+        }
+        if (key) localStorage.setItem('hs_claude_key', key);
+        localStorage.setItem('hs_provider', 'claude');
       }
-      localStorage.setItem('hs_claude_key', val);
       closeKeyModal();
-      showToast('API key updated.', 'success');
+      updateHeroBadge();
+      updateModelPill();
+      showToast('Settings saved.', 'success');
     }
-
-    // Allow Enter to save key in setup modal
-    document.getElementById('setupKeyInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') saveApiKey();
-    });
 
     // ── INPUT HANDLING ─────────────────────────────────────────────
     function onInputChange() {
@@ -932,19 +1184,15 @@
       const chars = text.length;
       const words = countWords(text);
 
-      // Word count
       document.getElementById('inputWordCount').textContent = `${words} word${words !== 1 ? 's' : ''}`;
 
-      // Char bar
       const pct = Math.min((chars / MAX_CHARS) * 100, 100);
       const bar = document.getElementById('charBar');
       bar.style.width = pct + '%';
       bar.className = 'char-bar-fill' + (pct > 90 ? ' full' : pct > 70 ? ' warn' : '');
       document.getElementById('charCount').textContent = `${chars.toLocaleString()} / ${MAX_CHARS.toLocaleString()}`;
 
-      // Humanize button
-      const btn = document.getElementById('humanizeBtn');
-      btn.disabled = words < 5 || isProcessing;
+      document.getElementById('humanizeBtn').disabled = words < 5 || isProcessing;
     }
 
     function clearInput() {
@@ -954,6 +1202,37 @@
 
     function countWords(text) {
       return text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+    }
+
+    // ── GROQ API ───────────────────────────────────────────────────
+    async function callGroq(apiKey, model, systemPrompt, userMessage, temperature = 0.9) {
+      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: model,
+          temperature: temperature,
+          max_tokens: 4096,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userMessage }
+          ]
+        })
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const msg = err.error?.message || `HTTP ${resp.status}`;
+        if (resp.status === 401) throw new Error('GROQ_KEY_INVALID');
+        if (resp.status === 429) throw new Error('RATE_LIMIT');
+        throw new Error(msg);
+      }
+
+      const data = await resp.json();
+      return data.choices[0].message.content.trim();
     }
 
     // ── CLAUDE API ─────────────────────────────────────────────────
@@ -987,40 +1266,56 @@
       return data.content[0].text.trim();
     }
 
-    // ── THREE-PASS HUMANIZATION ────────────────────────────────────
-    const PASS1_SYSTEM = `You are a brutally honest editor who hates AI writing. Your job is to completely restructure and rewrite this AI-generated text so it reads like a real person wrote it. You are NOT polishing it - you are rebuilding it from scratch while keeping the same information.
+    // ── UNIFIED AI CALL ────────────────────────────────────────────
+    async function callAI(systemPrompt, userMessage, temperature = 0.9) {
+      const provider = localStorage.getItem('hs_provider') || 'groq';
 
-Rules you must follow without exception:
-1. Intentionally vary sentence length. Some sentences must be very short (under 8 words). Mix those with medium (15-25 words) and the occasional longer one. Never have three sentences in a row of similar length.
-2. Start at least two paragraphs with something other than "The" or "This" or "In".
-3. Use contractions everywhere they fit naturally: don't, it's, you'll, they're, we're, can't, won't, isn't, hasn't, I've, that's, there's, here's.
-4. Delete these words entirely - do not replace them, just restructure the sentence to not need them: Furthermore, Moreover, Additionally, In addition, In conclusion, It is worth noting, It is important to note, It is crucial, Delve, Utilize, Leverage (as a verb), Paramount, Multifaceted, Comprehensive, Robust, Streamline, Synergy, Facilitate, Substantiate, Elucidate, Pivotal, Holistic.
-5. Never start a sentence with "This shows that" or "This means that" or "This demonstrates".
-6. Break up any paragraph longer than 4 sentences into 2 shorter ones.
-7. Write ONLY the rewritten text. No preamble, no "Here is the rewritten version:", nothing except the text itself.`;
+      if (provider === 'groq') {
+        const apiKey = localStorage.getItem('hs_groq_key');
+        const model  = localStorage.getItem('hs_groq_model') || 'llama-3.3-70b-versatile';
+        if (!apiKey) throw new Error('NO_KEY');
+        return callGroq(apiKey, model, systemPrompt, userMessage, temperature);
+      } else {
+        const apiKey = localStorage.getItem('hs_claude_key');
+        if (!apiKey) throw new Error('NO_KEY');
+        return callClaude(apiKey, systemPrompt, userMessage, temperature);
+      }
+    }
 
-    const PASS2_SYSTEM = `You are editing a piece of writing to sound like it came from an opinionated, experienced human professional - not a robot trying to sound professional.
+    // ── HUMANIZATION PROMPTS ───────────────────────────────────────
+    const PASS1 = `You are a brutally honest editor who hates AI writing. Completely restructure and rewrite this AI-generated text so it reads like a real person wrote it. Rebuild it from scratch while keeping the exact same information.
 
-Take the text below and make these specific changes:
-1. Add 2-3 personal perspective markers scattered naturally through the text. Examples: "Honestly,", "In my experience,", "The thing is,", "Here's the reality:", "What most people miss is", "I'd argue that". Use these at the START of sentences only when they fit naturally - do not force them.
-2. Replace at least 3 generic phrases with more specific, vivid alternatives. For example: instead of "improve performance" say "shave seconds off load time". Instead of "enhance user experience" say "make it less frustrating to use". Be specific to the actual topic.
-3. Add one rhetorical question somewhere in the text if it fits the topic naturally. Just one.
-4. Where appropriate, replace formal connectors ("however", "therefore", "consequently") with conversational ones ("but", "so", "because of that", "that said").
-5. Do not add new information. Do not remove key points. Only change HOW it sounds, not WHAT it says.
-6. Write ONLY the edited text. Nothing else.`;
+Rules (follow all of them without exception):
+1. Vary sentence length aggressively. Some sentences must be very short (under 8 words). Mix with medium (15-25 words) and occasional longer ones. Never three sentences in a row of similar length.
+2. Start at least two paragraphs with something other than "The", "This", or "In".
+3. Use contractions everywhere they fit: don't, it's, you'll, they're, we're, can't, won't, isn't, hasn't, I've, that's, there's, here's.
+4. DELETE these words entirely - restructure the sentence to not need them: Furthermore, Moreover, Additionally, In addition, In conclusion, It is worth noting, It is important to note, It is crucial, Delve, Utilize, Leverage, Paramount, Multifaceted, Comprehensive, Robust, Streamline, Synergy, Facilitate, Substantiate, Elucidate, Pivotal, Holistic.
+5. Never start a sentence with "This shows that", "This means that", or "This demonstrates".
+6. Break any paragraph longer than 4 sentences into 2 shorter ones.
+7. Output ONLY the rewritten text. No preamble, no "Here is:", nothing except the text.`;
 
-    const PASS3_SYSTEM = `You are doing a final quality pass on a piece of human-written text. Your goal is to make it feel genuinely authentic while eliminating any remaining AI patterns.
+    const PASS2 = `You are editing a piece of writing to sound like it came from an opinionated, experienced human - not a robot trying to sound professional.
+
+Make these specific changes:
+1. Add 2-3 personal perspective markers scattered naturally: "Honestly,", "In my experience,", "The thing is,", "Here's the reality:", "What most people miss is", "I'd argue that". Only at the START of sentences when they fit - never force them.
+2. Replace at least 3 generic phrases with specific, vivid alternatives. Example: instead of "improve performance" say "cut load time in half". Instead of "enhance user experience" say "make it less frustrating". Be specific to the actual topic.
+3. Add one rhetorical question if it fits the topic naturally. Just one.
+4. Replace formal connectors with conversational ones: "however" -> "but", "therefore" -> "so", "consequently" -> "because of that", "nevertheless" -> "still".
+5. Do not add new information. Do not remove key points. Only change HOW it sounds.
+6. Output ONLY the edited text. Nothing else.`;
+
+    const PASS3 = `You are doing a final quality pass on human-written text. Eliminate any remaining AI patterns.
 
 Do the following:
-1. Scan for any remaining AI-style phrases and remove them: "plays a crucial role", "in today's world", "in the digital age", "it's essential to understand", "a wide range of", "is designed to", "when it comes to", "in order to" (replace with just "to"), "due to the fact that" (replace with "because"), "take into account" (replace with "consider").
-2. Check sentence openings - if more than 2 sentences in a row start with the same word or similar structure, change one of them.
-3. Add one small imperfection that humans do naturally - a minor parenthetical aside, a brief clarification, or a quick acknowledgment that something is nuanced. Example: "(and yes, this matters more than people think)" or "- which is rarer than it sounds" or "(trust me on this one)".
-4. Make sure all contractions from previous passes are preserved. Add more if any formal phrasing crept back in.
-5. The final output must feel like it was written by someone who knows their stuff but also sounds like an actual person. It should have tonal variation between paragraphs.
-6. Output ONLY the final text. No explanations, no headers, no "Here is:" prefix. Just the text.`;
+1. Remove these AI-style phrases: "plays a crucial role", "in today's world", "in the digital age", "it's essential to understand", "a wide range of", "is designed to", "when it comes to", "in order to" (replace with "to"), "due to the fact that" (replace with "because"), "take into account" (replace with "consider"), "it is imperative", "one must consider".
+2. If more than 2 sentences in a row start with the same word, change one.
+3. Add one small human imperfection - a brief parenthetical aside, a quick clarification. Example: "(and yes, this matters more than people think)" or "- which is rarer than it sounds".
+4. Keep all contractions from previous passes. Add more if formal phrasing crept back.
+5. Ensure genuine tonal variation between paragraphs - not everything the same tone.
+6. Output ONLY the final text. No explanations, no "Here is:", no prefixes. Just the text.`;
 
     // ── CHUNK LARGE TEXTS ──────────────────────────────────────────
-    function chunkText(text, maxWords = 700) {
+    function chunkText(text, maxWords = 600) {
       const paragraphs = text.split(/\n\n+/);
       const chunks = [];
       let current = [];
@@ -1041,133 +1336,124 @@ Do the following:
       return chunks;
     }
 
-    // ── HUMANIZE MAIN FUNCTION ─────────────────────────────────────
+    // ── HUMANIZE ───────────────────────────────────────────────────
     async function humanize() {
       if (isProcessing) return;
 
-      const apiKey = localStorage.getItem('hs_claude_key');
-      if (!apiKey) {
+      const provider = localStorage.getItem('hs_provider') || 'groq';
+      const groqKey  = localStorage.getItem('hs_groq_key');
+      const claudeKey = localStorage.getItem('hs_claude_key');
+      const hasKey = provider === 'groq' ? !!groqKey : !!claudeKey;
+
+      if (!hasKey) {
         document.getElementById('setupModal').classList.remove('hidden');
         return;
       }
 
       const rawText = document.getElementById('inputText').value.trim();
       const words = countWords(rawText);
-
       if (words < 5) { showToast('Please paste some text first.', 'warn'); return; }
-      if (words < 30) { showToast('For best ZeroGPT bypass, paste at least 30 words.', 'warn'); }
+      if (words < 30) showToast('For best results, paste at least 30 words.', 'warn');
 
-      // Truncate if over limit
       const text = rawText.length > MAX_CHARS ? rawText.substring(0, MAX_CHARS) : rawText;
 
       setProcessing(true);
       hideOutput();
 
       try {
-        const chunks = chunkText(text, 700);
+        const chunks = chunkText(text, 600);
         const humanizedChunks = [];
 
         for (let ci = 0; ci < chunks.length; ci++) {
           const chunk = chunks[ci];
-          const chunkLabel = chunks.length > 1 ? ` (chunk ${ci + 1}/${chunks.length})` : '';
+          const suffix = chunks.length > 1 ? ` (${ci + 1}/${chunks.length})` : '';
 
-          // Pass 1
-          setPassLabel('Pass 1/3 - Structural Rewrite' + chunkLabel);
-          const pass1 = await callClaude(apiKey, PASS1_SYSTEM, chunk, 0.95);
+          setPassLabel('Pass 1/3 - Structural Rewrite' + suffix);
+          const p1 = await callAI(PASS1, chunk, 0.95);
 
-          // Pass 2
-          setPassLabel('Pass 2/3 - Voice Injection' + chunkLabel);
-          const pass2 = await callClaude(apiKey, PASS2_SYSTEM, pass1, 0.85);
+          setPassLabel('Pass 2/3 - Voice Injection' + suffix);
+          const p2 = await callAI(PASS2, p1, 0.85);
 
-          // Pass 3
-          setPassLabel('Pass 3/3 - Anti-Detection Polish' + chunkLabel);
-          const pass3 = await callClaude(apiKey, PASS3_SYSTEM, pass2, 0.75);
+          setPassLabel('Pass 3/3 - Anti-Detection Polish' + suffix);
+          const p3 = await callAI(PASS3, p2, 0.75);
 
-          humanizedChunks.push(pass3);
+          humanizedChunks.push(p3);
         }
 
-        const finalOutput = humanizedChunks.join('\n\n');
-        currentOutput = finalOutput;
-        showOutput(finalOutput);
+        currentOutput = humanizedChunks.join('\n\n');
+        showOutput(currentOutput);
 
       } catch (err) {
-        if (err.message === 'API_KEY_INVALID') {
-          showToast('Invalid API key. Click the gear icon ⚙ to update it.', 'error');
+        let msg = 'Something went wrong. Please try again.';
+        if (err.message === 'NO_KEY' || err.message === 'GROQ_KEY_INVALID' || err.message === 'API_KEY_INVALID') {
+          msg = 'Invalid API key. Click the \u2699 gear icon to update it.';
           document.getElementById('setupModal').classList.remove('hidden');
         } else if (err.message === 'RATE_LIMIT') {
-          showToast('Rate limit hit. Wait 60 seconds and try again.', 'warn');
+          msg = 'Rate limit hit. Wait 30 seconds and try again.';
         } else {
-          showToast('Error: ' + err.message, 'error');
+          msg = 'Error: ' + err.message;
         }
-        hideOutput();
+        showToast(msg, 'error');
         showEmpty();
       } finally {
         setProcessing(false);
       }
     }
 
-    // ── UI STATE HELPERS ───────────────────────────────────────────
+    // ── UI HELPERS ─────────────────────────────────────────────────
     function setProcessing(state) {
       isProcessing = state;
-      const btn = document.getElementById('humanizeBtn');
+      const btn     = document.getElementById('humanizeBtn');
       const btnIcon = document.getElementById('humanizeBtnIcon');
       const btnText = document.getElementById('humanizeBtnText');
-
       if (state) {
         btn.disabled = true;
         btnText.textContent = 'Humanizing...';
-        btnIcon.textContent = '⏳';
+        btnIcon.textContent = '\u23F3';
         showLoading();
       } else {
-        btnIcon.textContent = '✨';
+        btnIcon.textContent = '\u2728';
         btnText.textContent = 'Humanize Text';
-        const words = countWords(document.getElementById('inputText').value);
-        btn.disabled = words < 5;
+        btn.disabled = countWords(document.getElementById('inputText').value) < 5;
       }
     }
 
     function showLoading() {
-      document.getElementById('outputEmpty').style.display = 'none';
-      document.getElementById('outputText').style.display = 'none';
-      document.getElementById('outputLoading').style.display = 'flex';
-      document.getElementById('copyBtn').style.display = 'none';
-      document.getElementById('outputStats').style.display = 'none';
+      document.getElementById('outputEmpty').style.display    = 'none';
+      document.getElementById('outputText').style.display     = 'none';
+      document.getElementById('outputLoading').style.display  = 'flex';
+      document.getElementById('copyBtn').style.display        = 'none';
+      document.getElementById('outputStats').style.display    = 'none';
       document.getElementById('outputWordCount').style.display = 'none';
-      document.getElementById('verifyLink').style.display = 'none';
+      document.getElementById('verifyLink').style.display     = 'none';
     }
 
     function hideOutput() {
       document.getElementById('outputLoading').style.display = 'none';
-      document.getElementById('outputText').style.display = 'none';
+      document.getElementById('outputText').style.display    = 'none';
     }
 
     function showEmpty() {
-      document.getElementById('outputEmpty').style.display = 'flex';
+      document.getElementById('outputEmpty').style.display   = 'flex';
       document.getElementById('outputLoading').style.display = 'none';
-      document.getElementById('outputText').style.display = 'none';
+      document.getElementById('outputText').style.display    = 'none';
     }
 
     function showOutput(text) {
       const el = document.getElementById('outputText');
       el.textContent = text;
       el.style.display = 'block';
-      document.getElementById('outputEmpty').style.display = 'none';
+      document.getElementById('outputEmpty').style.display   = 'none';
       document.getElementById('outputLoading').style.display = 'none';
-
-      // Show copy button
-      document.getElementById('copyBtn').style.display = 'inline-flex';
-
-      // Show stats
-      const words = countWords(text);
-      document.getElementById('outputStats').style.display = 'flex';
+      document.getElementById('copyBtn').style.display       = 'inline-flex';
+      document.getElementById('outputStats').style.display   = 'flex';
       const wc = document.getElementById('outputWordCount');
-      wc.textContent = `${words} words`;
+      wc.textContent = `${countWords(text)} words`;
       wc.style.display = 'inline';
-      document.getElementById('verifyLink').style.display = 'inline-flex';
+      document.getElementById('verifyLink').style.display    = 'inline-flex';
     }
 
     function setPassLabel(label) {
-      document.getElementById('loadingLabel').textContent = 'Humanizing your text...';
       document.getElementById('loadingPass').textContent = label;
     }
 
@@ -1177,35 +1463,39 @@ Do the following:
       try {
         await navigator.clipboard.writeText(currentOutput);
         const btn = document.getElementById('copyBtn');
-        btn.textContent = '✓ Copied!';
+        btn.textContent = '\u2713 Copied!';
         btn.classList.add('copied');
-        setTimeout(() => {
-          btn.textContent = '⎘ Copy';
-          btn.classList.remove('copied');
-        }, 2000);
+        setTimeout(() => { btn.innerHTML = '\u2398 Copy'; btn.classList.remove('copied'); }, 2000);
       } catch {
-        showToast('Could not copy. Please select and copy manually.', 'warn');
+        showToast('Select the text and copy manually (Ctrl+C).', 'warn');
       }
     }
 
     // ── TOAST ──────────────────────────────────────────────────────
     function showToast(msg, type = 'error') {
       const area = document.getElementById('toastArea');
-      const toast = document.createElement('div');
-      toast.className = `toast ${type}`;
-      const icons = { error: '✕', warn: '⚠', success: '✓' };
-      toast.innerHTML = `<span>${icons[type] || '!'}</span><span>${msg}</span>`;
-      area.appendChild(toast);
-      setTimeout(() => { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 6000);
+      const t = document.createElement('div');
+      t.className = `toast ${type}`;
+      const icons = { error: '\u2715', warn: '\u26A0', success: '\u2713' };
+      t.innerHTML = `<span>${icons[type]||'!'}</span><span>${msg}</span>`;
+      area.appendChild(t);
+      setTimeout(() => { if (t.parentNode) t.parentNode.removeChild(t); }, 6000);
     }
 
-    // ── CLOSE KEY MODAL ON OUTSIDE CLICK ──────────────────────────
+    // ── CLOSE MINI-MODAL ON OUTSIDE CLICK ─────────────────────────
     document.addEventListener('click', e => {
       const modal = document.getElementById('keyModal');
-      const gearBtn = e.target.closest('[onclick="toggleKeyModal()"]');
-      if (!gearBtn && !modal.contains(e.target)) {
+      if (!modal.classList.contains('open')) return;
+      if (!e.target.closest('#keyModal') && !e.target.closest('[onclick="toggleKeyModal()"]')) {
         modal.classList.remove('open');
       }
+    });
+
+    // ── ENTER KEY IN SETUP MODAL ───────────────────────────────────
+    ['groqKeyInput','claudeKeyInput'].forEach(id => {
+      document.getElementById(id).addEventListener('keydown', e => {
+        if (e.key === 'Enter') saveApiKey();
+      });
     });
   </script>
 </body>
